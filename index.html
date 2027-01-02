@@ -31,7 +31,6 @@
     .vf{background:#c8102e;color:#fff;border:none}
     .muted{color:#b4c0b7;font-size:12.5px}
     .pill{background:#0b120e;border:1px solid rgba(230,184,67,.4);padding:4px 9px;border-radius:999px;font-size:12px}
-    .otp-code-box{background:#09110c;border:1px solid #e6b843;color:#e6b843;padding:6px 10px;border-radius:8px;font-weight:800;letter-spacing:2px}
     .log{background:#090f0b;border-right:3px solid #e6b843;padding:8px 10px;border-radius:8px;margin-top:8px;max-height:170px;overflow:auto;font-size:13px}
     .ad-box{background:linear-gradient(135deg,#132d1e,#1f1a0b);border:1px dashed rgba(230,184,67,.65);border-radius:14px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     .modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:14px}
@@ -42,44 +41,30 @@
 </head>
 <body>
   <div class="wrap">
-    <div id="gate" class="box">
-      <h2 style="margin:0 0 8px;color:#e6b843">AQTRO — دخول أونلاين (OTP)</h2>
-      <div class="row" style="justify-content:flex-start">
-        <input id="accInp" placeholder="اسمك أو Gmail (مثال: ahmed@gmail.com)" style="flex:1;min-width:210px" />
-        <button class="gold" id="otpReq" type="button">طلب OTP</button>
-      </div>
-      <div id="otpBox" style="display:none;margin-top:10px" class="row">
-        <input id="otpCode" placeholder="كود OTP" style="width:130px" inputmode="numeric" />
-        <button class="green" id="otpVer" type="button">تأكيد</button>
-        <span class="otp-code-box" id="otpHint">----</span>
-        <button id="otpFill" type="button">إدخال الكود</button>
-      </div>
-      <div id="gateErr" class="muted" style="color:#ff7b8e;margin-top:8px"></div>
-    </div>
-
-    <div id="app" style="display:none">
+    <div id="app">
       <div class="box">
         <div class="row" style="gap:6px">
           <strong style="color:#e6b843">AQTRO</strong>
-          <span class="pill">اللاعب: <b id="uName">-</b></span>
-          <span class="pill">كوينز: <b id="uCoins">0</b></span>
+          <span class="pill">اللاعب: <b id="uName">أحمد</b></span>
+          <span class="pill">كوينز: <b id="uCoins">100</b></span>
           <span class="pill">النقاط: <b id="uPts">0</b></span>
           <span class="pill">السلسلة: <b id="uStr">0</b></span>
           <span class="pill">فودافون كاش: <b id="vfTop">01068891449</b></span>
         </div>
+
         <div class="row" style="margin-top:8px">
+          <input id="nameInp" placeholder="تغيير اسم اللاعب" style="max-width:190px" />
+          <button class="green" id="saveNameBtn" type="button">حفظ الاسم</button>
           <select id="voiceSel">
             <option value="classic">معلق إذاعي كلاسيكي (وقور + مؤثرات)</option>
             <option value="hype">معلق رجل (حماسي)</option>
             <option value="calm">معلق رجل (هادئ)</option>
             <option value="off">كتم الصوت</option>
           </select>
-          <div class="row">
-            <button id="voiceTest" type="button">اختبار الصوت الإذاعي</button>
-            <button id="questBtn" type="button">المهام اليومية</button>
-            <button id="logoutBtn" type="button">خروج</button>
-          </div>
+          <button id="voiceTest" type="button">اختبار الصوت</button>
+          <button id="questBtn" type="button">المهام اليومية</button>
         </div>
+
         <div id="comment" style="color:#e6b843;margin-top:8px;font-weight:700">المعلق الإذاعي جاهز.</div>
 
         <div class="tabs">
@@ -200,10 +185,10 @@
     ];
 
     const state = (function(){
-      try { return JSON.parse(localStorage.getItem("aqtro_state_v5")) || null; }
+      try { return JSON.parse(localStorage.getItem("aqtro_state_v6")) || null; }
       catch(e){ return null; }
     })() || {
-      user:"", coins:100, pts:0, streak:0, activeGame:0, demoOtp:"",
+      user:"أحمد", coins:100, pts:0, streak:0, activeGame:0,
       quests:[
         { id:"q1", text:"أجب على 3 تحديات صحيحة", progress:0, target:3, reward:50, claimed:false },
         { id:"q2", text:"شاهد إعلان مكافأة واحد", progress:0, target:1, reward:30, claimed:false }
@@ -211,7 +196,7 @@
     };
 
     function save(){
-      try { localStorage.setItem("aqtro_state_v5", JSON.stringify(state)); } catch(e){}
+      try { localStorage.setItem("aqtro_state_v6", JSON.stringify(state)); } catch(e){}
       renderHeader();
     }
 
@@ -261,7 +246,7 @@
     }
 
     function renderHeader(){
-      document.getElementById("uName").textContent = state.user || "-";
+      document.getElementById("uName").textContent = state.user || "أحمد";
       document.getElementById("uCoins").textContent = state.coins;
       document.getElementById("uPts").textContent = state.pts;
       document.getElementById("uStr").textContent = state.streak;
@@ -321,7 +306,7 @@
         state.pts += 15;
         state.streak += 1;
         state.quests[0].progress = Math.min(state.quests[0].target, state.quests[0].progress + 1);
-        speak("هدف في المرمى يا " + (state.user || "بطل") + "! ربحت " + reward + " كوينز.", true);
+        speak("هدف في المرمى يا " + state.user + "! ربحت " + reward + " كوينز.", true);
         logMsg("إجابة صحيحة (+" + reward + " كوينز)");
       } else {
         state.streak = 0;
@@ -377,4 +362,26 @@
       const q = state.quests.find(x => x.id === id);
       if(!q || q.claimed || q.progress < q.target) return;
       q.claimed = true;
-      state.co
+      state.coins += q.reward;
+      save();
+      renderQuests();
+      speak("استلمت " + q.reward + " كوينز من المهام اليومية.", true);
+    };
+
+    document.getElementById("saveNameBtn").addEventListener("click", function(){
+      const v = document.getElementById("nameInp").value.trim();
+      if(v){ state.user = v; save(); speak("أهلاً بك يا " + state.user + " في ملعب أكوترو.", true); }
+    });
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", function(){
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["gamesTab","roomsTab","shopTab"].forEach(id => {
+          document.getElementById(id).style.display = id === btn.dataset.tab ? "block" : "none";
+        });
+      });
+    });
+
+    document.getElementById("voiceTest").addEventListener("click", function(){ speak("من قلب ملعب أكوترو... صافرة البداية وصوت الذكريات.", true); });
+    document
