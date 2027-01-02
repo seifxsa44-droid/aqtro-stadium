@@ -28,15 +28,15 @@
     button{cursor:pointer;font-weight:700}
     .gold{background:#e6b843;color:#080b07;border:none}
     .green{background:#16a34a;color:#04140a;border:none}
-    .vf{background:#c8102e;color:#fff;border:none}
     .muted{color:#b4c0b7;font-size:12.5px}
     .pill{background:#0b120e;border:1px solid rgba(230,184,67,.4);padding:4px 9px;border-radius:999px;font-size:12px}
     .log{background:#090f0b;border-right:3px solid #e6b843;padding:8px 10px;border-radius:8px;margin-top:8px;max-height:170px;overflow:auto;font-size:13px}
     .ad-box{background:linear-gradient(135deg,#132d1e,#1f1a0b);border:1px dashed rgba(230,184,67,.65);border-radius:14px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:14px}
+    .modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px}
     .modal.open{display:flex}
-    .modal-box{width:100%;max-width:480px;background:#101913;border:1.5px solid #e6b843;border-radius:16px;padding:16px;max-height:88vh;overflow:auto}
-    .vf-box{background:#1b0b0e;border:1px solid rgba(200,16,46,.65);border-radius:12px;padding:10px;margin:10px 0}
+    .modal-box{width:100%;max-width:460px;background:#101913;border:1.5px solid #e6b843;border-radius:16px;padding:16px}
+    .ad-screen{background:#09110c;border:1px solid rgba(230,184,67,.4);border-radius:12px;padding:16px;text-align:center;margin:10px 0}
+    .ad-count{font-size:28px;font-weight:900;color:#e6b843;margin:6px 0}
   </style>
 </head>
 <body>
@@ -49,7 +49,6 @@
           <span class="pill">كوينز: <b id="uCoins">100</b></span>
           <span class="pill">النقاط: <b id="uPts">0</b></span>
           <span class="pill">السلسلة: <b id="uStr">0</b></span>
-          <span class="pill">فودافون كاش: <b id="vfTop">01068891449</b></span>
         </div>
 
         <div class="row" style="margin-top:8px">
@@ -70,7 +69,7 @@
         <div class="tabs">
           <button class="tab active" data-tab="gamesTab" type="button">الألعاب (7)</button>
           <button class="tab" data-tab="roomsTab" type="button">الغرف والأونلاين</button>
-          <button class="tab" data-tab="shopTab" type="button">المتجر وفودافون كاش</button>
+          <button class="tab" data-tab="shopTab" type="button">المتجر والإعلانات</button>
         </div>
       </div>
 
@@ -83,8 +82,8 @@
         <p id="gamePrompt" class="muted" style="margin:8px 0 0"></p>
         <div id="gameGrid" class="grid"></div>
         <div class="ad-box">
-          <span class="muted">إعلان تجريبي: شاهد إعلان سريع واحصل على +30 كوينز</span>
-          <button class="gold" id="adRewardBtn" type="button">مكافأة إعلان (+30)</button>
+          <span class="muted">إعلان مكافأة: شاهد إعلان سريع واحصل على +150 كوينز</span>
+          <button class="gold" id="ad150QuickBtn" type="button">إعلان (+150 كوينز)</button>
         </div>
         <div id="log" class="log"></div>
       </div>
@@ -102,10 +101,10 @@
         <div class="list">
           <div class="item">
             <div>
-              <strong>باقة 150 كوينز — 10 جنيه</strong>
-              <div class="muted">تحويل فودافون كاش إلى: <strong>01068891449</strong></div>
+              <strong>باقة 150 كوينز بإعلان</strong>
+              <div class="muted">شاهد إعلان مكافأة لمدة 5 ثواني لإضافة 150 كوينز</div>
             </div>
-            <button class="vf" id="openVfBtn" type="button">شحن 150 كوينز (10 ج.م)</button>
+            <button class="gold" id="openAd150Btn" type="button">مشاهدة إعلان (+150)</button>
           </div>
           <div class="item">
             <div>
@@ -129,31 +128,23 @@
     </div>
   </div>
 
-  <div id="vfModal" class="modal">
+  <div id="adModal" class="modal">
     <div class="modal-box">
       <div class="row">
-        <strong style="color:#ff5c77">شحن فودافون كاش — 150 كوينز (10 ج.م)</strong>
-        <button id="closeVfBtn" type="button">إغلاق</button>
+        <strong style="color:#e6b843">إعلان مكافأة — 150 كوينز</strong>
+        <button id="closeAdBtn" type="button">إغلاق</button>
       </div>
-      <div class="vf-box">
-        <div class="row">
-          <span>محفظة الاستقبال: <strong id="vfWallet">01068891449</strong></span>
-          <button id="copyVfBtn" type="button">نسخ الرقم</button>
-        </div>
-        <div class="muted" style="margin-top:6px">حوّل 10 جنيه على 01068891449 ثم أدخل بياناتك للتأكيد.</div>
+      <div class="ad-screen">
+        <div class="muted">برعاية ملعب أكوترو الذهبي</div>
+        <div class="ad-count" id="adTimer">5</div>
+        <div id="adStatus" class="muted">انتظر انتهاء العد لإضافة 150 كوينز...</div>
       </div>
-      <div class="list">
-        <input id="vfSender" placeholder="رقم محفظتك المرسل منها (010...)" />
-        <input id="vfRef" placeholder="رقم العملية / مرجع التحويل" />
-        <button class="vf" id="confirmVfBtn" type="button">تأكيد التحويل وإضافة +150 كوينز</button>
-      </div>
+      <button class="green" id="claimAd150Btn" type="button" style="width:100%" disabled>استلام +150 كوينز</button>
     </div>
   </div>
 
   <script>
     (function(){
-      const VF_WALLET = "01068891449";
-
       function portrait(club, shirtColor, num){
         const svg =
           '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">' +
@@ -186,27 +177,21 @@
         { short:"7. المعلق", title:"التحدي 7: تحدي المعلق السريع", reward:35, type:"commentary" }
       ];
 
-      const defaultQuests = [
-        { id:"q1", text:"أجب على 3 تحديات صحيحة", progress:0, target:3, reward:50, claimed:false },
-        { id:"q2", text:"شاهد إعلان مكافأة واحد", progress:0, target:1, reward:30, claimed:false }
-      ];
+      const state = {
+        user:"أحمد",
+        coins:100,
+        pts:0,
+        streak:0,
+        activeGame:0,
+        adsWatched:0,
+        correctAnswers:0,
+        quests:[
+          { id:"q1", text:"أجب على 3 تحديات صحيحة", target:3, reward:50, claimed:false, key:"correctAnswers" },
+          { id:"q2", text:"شاهد إعلان مكافأة واحد", target:1, reward:30, claimed:false, key:"adsWatched" }
+        ]
+      };
 
-      let state;
-      try {
-        state = JSON.parse(localStorage.getItem("aqtro_state_v7") || "null");
-      } catch(e){ state = null; }
-      if(!state || typeof state !== "object"){
-        state = { user:"أحمد", coins:100, pts:0, streak:0, activeGame:0, quests:defaultQuests };
-      }
-      if(!Array.isArray(state.quests) || state.quests.length < 2){
-        state.quests = defaultQuests.map(function(q){ return Object.assign({}, q); });
-      }
-      if(typeof state.activeGame !== "number") state.activeGame = 0;
-
-      function save(){
-        try { localStorage.setItem("aqtro_state_v7", JSON.stringify(state)); } catch(e){}
-        renderHeader();
-      }
+      let adInterval = null;
 
       function playBroadcastChime(isGoal){
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -255,12 +240,10 @@
       }
 
       function renderHeader(){
-        document.getElementById("uName").textContent = state.user || "أحمد";
+        document.getElementById("uName").textContent = state.user;
         document.getElementById("uCoins").textContent = state.coins;
         document.getElementById("uPts").textContent = state.pts;
         document.getElementById("uStr").textContent = state.streak;
-        document.getElementById("vfTop").textContent = VF_WALLET;
-        document.getElementById("vfWallet").textContent = VF_WALLET;
       }
 
       function answerGame(picked, targetId, reward){
@@ -268,7 +251,7 @@
           state.coins += reward;
           state.pts += 15;
           state.streak += 1;
-          state.quests[0].progress = Math.min(state.quests[0].target, state.quests[0].progress + 1);
+          state.correctAnswers += 1;
           speak("هدف في المرمى يا " + state.user + "! ربحت " + reward + " كوينز.", true);
           logMsg("إجابة صحيحة (+" + reward + " كوينز)");
         } else {
@@ -277,7 +260,7 @@
           logMsg("إجابة غير صحيحة، تم الانتقال للتحدي التالي.");
         }
         state.activeGame = (state.activeGame + 1) % CHALLENGES.length;
-        save();
+        renderHeader();
         renderGame();
       }
 
@@ -291,7 +274,6 @@
           b.textContent = g.short;
           b.addEventListener("click", function(){
             state.activeGame = idx;
-            save();
             renderGame();
             speak("دخلت " + g.title);
           });
@@ -360,12 +342,13 @@
         const qList = document.getElementById("questList");
         qList.innerHTML = "";
         state.quests.forEach(function(q){
+          const progress = Math.min(q.target, state[q.key] || 0);
+          const done = progress >= q.target;
           const row = document.createElement("div");
           row.className = "item";
-          const done = q.progress >= q.target;
 
           const info = document.createElement("div");
-          info.innerHTML = "<strong>" + q.text + "</strong><div class='muted'>" + q.progress + "/" + q.target + " — مكافأة " + q.reward + " كوينز</div>";
+          info.innerHTML = "<strong>" + q.text + "</strong><div class='muted'>" + progress + "/" + q.target + " — مكافأة " + q.reward + " كوينز</div>";
 
           const btn = document.createElement("button");
           btn.type = "button";
@@ -373,10 +356,10 @@
           btn.disabled = !done || q.claimed;
           btn.textContent = q.claimed ? "تم الاستلام" : "استلام";
           btn.addEventListener("click", function(){
-            if(q.claimed || q.progress < q.target) return;
+            if(q.claimed || !done) return;
             q.claimed = true;
             state.coins += q.reward;
-            save();
+            renderHeader();
             renderQuests();
             speak("استلمت " + q.reward + " كوينز من المهام اليومية.", true);
           });
@@ -387,14 +370,45 @@
         });
       }
 
+      function openAd150(){
+        if(adInterval) clearInterval(adInterval);
+        let left = 5;
+        const timerEl = document.getElementById("adTimer");
+        const statusEl = document.getElementById("adStatus");
+        const claimBtn = document.getElementById("claimAd150Btn");
+        timerEl.textContent = String(left);
+        statusEl.textContent = "انتظر انتهاء العد لإضافة 150 كوينز...";
+        claimBtn.disabled = true;
+        document.getElementById("adModal").classList.add("open");
+
+        adInterval = setInterval(function(){
+          left -= 1;
+          if(left > 0){
+            timerEl.textContent = String(left);
+          } else {
+            clearInterval(adInterval);
+            adInterval = null;
+            timerEl.textContent = "جاهز";
+            statusEl.textContent = "اكتمل الإعلان — اضغط للاستلام.";
+            claimBtn.disabled = false;
+          }
+        }, 1000);
+      }
+
+      function closeAd150(){
+        if(adInterval){ clearInterval(adInterval); adInterval = null; }
+        document.getElementById("adModal").classList.remove("open");
+      }
+
       document.getElementById("saveNameBtn").addEventListener("click", function(){
         const v = document.getElementById("nameInp").value.trim();
-        if(v){ state.user = v; save(); speak("أهلاً بك يا " + state.user + " في ملعب أكوترو.", true); }
+        if(v){
+          state.user = v;
+          renderHeader();
+          speak("أهلاً بك يا " + state.user + " في ملعب أكوترو.", true);
+        }
       });
 
       document.querySelectorAll(".tab").forEach(function(btn){
         btn.addEventListener("click", function(){
-          document.querySelectorAll(".tab").forEach(function(b){ b.classList.remove("active"); });
-          btn.classList.add("active");
-          const targetTab = btn.getAttribute("data-tab");
-          ["gamesTab
+          document.querySelectorAll(".tab").forEach(function(b){ b.classList.remove("act
