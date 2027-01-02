@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AQTRO Stadium — Broadcast Gold Edition</title>
+  <title>AQTRO Stadium — Offline & Bluetooth Edition</title>
   <style>
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#060907;color:#f7f5ee;min-height:100vh;padding:12px}
@@ -26,6 +26,7 @@
     .p-badge{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);background:rgba(6,9,7,.9);color:#e6b843;font-size:10px;padding:1px 7px;border-radius:999px;white-space:nowrap}
     input,select,button{font-family:inherit;border-radius:10px;border:1px solid rgba(230,184,67,.5);background:#0b120e;color:#f7f5ee;padding:9px 12px}
     button{cursor:pointer;font-weight:700}
+    button:disabled{opacity:.5;cursor:not-allowed}
     .gold{background:#e6b843;color:#080b07;border:none}
     .green{background:#16a34a;color:#04140a;border:none}
     .muted{color:#b4c0b7;font-size:12.5px}
@@ -44,11 +45,12 @@
     <div id="app">
       <div class="box">
         <div class="row" style="gap:6px">
-          <strong style="color:#e6b843">AQTRO</strong>
+          <strong style="color:#e6b843">AQTRO OFFLINE</strong>
           <span class="pill">اللاعب: <b id="uName">أحمد</b></span>
           <span class="pill">كوينز: <b id="uCoins">100</b></span>
           <span class="pill">النقاط: <b id="uPts">0</b></span>
           <span class="pill">السلسلة: <b id="uStr">0</b></span>
+          <span class="pill" id="btStatus">بلوتوث: غير متصل</span>
         </div>
 
         <div class="row" style="margin-top:8px">
@@ -64,11 +66,11 @@
           <button id="questBtn" type="button">المهام اليومية</button>
         </div>
 
-        <div id="comment" style="color:#e6b843;margin-top:8px;font-weight:700">المعلق الإذاعي جاهز.</div>
+        <div id="comment" style="color:#e6b843;margin-top:8px;font-weight:700">النسخة الأوفلاين جاهزة بدون إنترنت.</div>
 
         <div class="tabs">
           <button class="tab active" data-tab="gamesTab" type="button">الألعاب (7)</button>
-          <button class="tab" data-tab="roomsTab" type="button">الغرف والأونلاين</button>
+          <button class="tab" data-tab="roomsTab" type="button">غرف البلوتوث</button>
           <button class="tab" data-tab="shopTab" type="button">المتجر والإعلانات</button>
         </div>
       </div>
@@ -82,7 +84,7 @@
         <p id="gamePrompt" class="muted" style="margin:8px 0 0"></p>
         <div id="gameGrid" class="grid"></div>
         <div class="ad-box">
-          <span class="muted">إعلان مكافأة: شاهد إعلان سريع واحصل على +150 كوينز</span>
+          <span class="muted">إعلان مكافأة أوفلاين: شاهد إعلان 5 ثواني واحصل على +150 كوينز</span>
           <button class="gold" id="ad150QuickBtn" type="button">إعلان (+150 كوينز)</button>
         </div>
         <div id="log" class="log"></div>
@@ -90,10 +92,15 @@
 
       <div id="roomsTab" class="box" style="display:none">
         <div class="row" style="justify-content:flex-start">
-          <input id="roomInp" value="AQTRO-1" placeholder="اسم الغرفة" style="width:160px" />
-          <button class="gold" id="joinRoomBtn" type="button">دخول الغرفة</button>
-          <button id="syncEventBtn" type="button">إرسال حدث مباراة</button>
+          <input id="roomInp" value="BT-ROOM-1" placeholder="اسم غرفة البلوتوث" style="width:165px" />
+          <button class="gold" id="scanBtBtn" type="button">بحث واتصال بلوتوث</button>
+          <button class="green" id="joinRoomBtn" type="button">دخول الغرفة</button>
+          <button id="syncEventBtn" type="button">إرسال حدث للغرفة</button>
+          <button id="disconnectBtBtn" type="button" disabled>قطع البلوتوث</button>
         </div>
+        <p class="muted" style="margin:8px 0 0">
+          يعمل بالكامل بدون إنترنت: يستخدم Web Bluetooth لربط جهاز قريب إن كان المتصفح يدعمه، وBroadcastChannel لمزامنة الغرفة محليًا بين التبويبات.
+        </p>
         <div id="roomFeed" class="list"></div>
       </div>
 
@@ -102,7 +109,7 @@
           <div class="item">
             <div>
               <strong>باقة 150 كوينز بإعلان</strong>
-              <div class="muted">شاهد إعلان مكافأة لمدة 5 ثواني لإضافة 150 كوينز</div>
+              <div class="muted">إعلان مكافأة محلي لمدة 5 ثواني يضيف 150 كوينز</div>
             </div>
             <button class="gold" id="openAd150Btn" type="button">مشاهدة إعلان (+150)</button>
           </div>
@@ -135,7 +142,7 @@
         <button id="closeAdBtn" type="button">إغلاق</button>
       </div>
       <div class="ad-screen">
-        <div class="muted">برعاية ملعب أكوترو الذهبي</div>
+        <div class="muted">إعلان أوفلاين — ملعب أكوترو الذهبي</div>
         <div class="ad-count" id="adTimer">5</div>
         <div id="adStatus" class="muted">انتظر انتهاء العد لإضافة 150 كوينز...</div>
       </div>
@@ -185,6 +192,8 @@
         activeGame:0,
         adsWatched:0,
         correctAnswers:0,
+        room:"BT-ROOM-1",
+        btDevice:null,
         quests:[
           { id:"q1", text:"أجب على 3 تحديات صحيحة", target:3, reward:50, claimed:false, key:"correctAnswers" },
           { id:"q2", text:"شاهد إعلان مكافأة واحد", target:1, reward:30, claimed:false, key:"adsWatched" }
@@ -192,6 +201,29 @@
       };
 
       let adInterval = null;
+      const roomChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("aqtro_bt_rooms") : null;
+
+      function addRoomFeed(text, tag){
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = "<span>" + text + "</span><span class='pill'>" + (tag || "BT") + "</span>";
+        document.getElementById("roomFeed").prepend(item);
+      }
+
+      if(roomChannel){
+        roomChannel.onmessage = function(ev){
+          const d = ev.data || {};
+          if(d.room === state.room && d.sender !== state.user){
+            addRoomFeed(d.text, "غرفة محلية");
+          }
+        };
+      }
+
+      function broadcastRoom(text){
+        if(roomChannel){
+          roomChannel.postMessage({ room: state.room, sender: state.user, text: text });
+        }
+      }
 
       function playBroadcastChime(isGoal){
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -244,6 +276,15 @@
         document.getElementById("uCoins").textContent = state.coins;
         document.getElementById("uPts").textContent = state.pts;
         document.getElementById("uStr").textContent = state.streak;
+        const btEl = document.getElementById("btStatus");
+        const discBtn = document.getElementById("disconnectBtBtn");
+        if(state.btDevice && state.btDevice.gatt && state.btDevice.gatt.connected){
+          btEl.textContent = "بلوتوث: " + (state.btDevice.name || "متصل");
+          discBtn.disabled = false;
+        } else {
+          btEl.textContent = "بلوتوث: غير متصل";
+          discBtn.disabled = true;
+        }
       }
 
       function answerGame(picked, targetId, reward){
@@ -254,6 +295,7 @@
           state.correctAnswers += 1;
           speak("هدف في المرمى يا " + state.user + "! ربحت " + reward + " كوينز.", true);
           logMsg("إجابة صحيحة (+" + reward + " كوينز)");
+          broadcastRoom(state.user + " سجل هدفًا في التحدي!");
         } else {
           state.streak = 0;
           speak("لم تسكن الشباك هذه المرة، ننتقل للتحدي التالي.");
@@ -358,57 +400,4 @@
           btn.addEventListener("click", function(){
             if(q.claimed || !done) return;
             q.claimed = true;
-            state.coins += q.reward;
-            renderHeader();
-            renderQuests();
-            speak("استلمت " + q.reward + " كوينز من المهام اليومية.", true);
-          });
-
-          row.appendChild(info);
-          row.appendChild(btn);
-          qList.appendChild(row);
-        });
-      }
-
-      function openAd150(){
-        if(adInterval) clearInterval(adInterval);
-        let left = 5;
-        const timerEl = document.getElementById("adTimer");
-        const statusEl = document.getElementById("adStatus");
-        const claimBtn = document.getElementById("claimAd150Btn");
-        timerEl.textContent = String(left);
-        statusEl.textContent = "انتظر انتهاء العد لإضافة 150 كوينز...";
-        claimBtn.disabled = true;
-        document.getElementById("adModal").classList.add("open");
-
-        adInterval = setInterval(function(){
-          left -= 1;
-          if(left > 0){
-            timerEl.textContent = String(left);
-          } else {
-            clearInterval(adInterval);
-            adInterval = null;
-            timerEl.textContent = "جاهز";
-            statusEl.textContent = "اكتمل الإعلان — اضغط للاستلام.";
-            claimBtn.disabled = false;
-          }
-        }, 1000);
-      }
-
-      function closeAd150(){
-        if(adInterval){ clearInterval(adInterval); adInterval = null; }
-        document.getElementById("adModal").classList.remove("open");
-      }
-
-      document.getElementById("saveNameBtn").addEventListener("click", function(){
-        const v = document.getElementById("nameInp").value.trim();
-        if(v){
-          state.user = v;
-          renderHeader();
-          speak("أهلاً بك يا " + state.user + " في ملعب أكوترو.", true);
-        }
-      });
-
-      document.querySelectorAll(".tab").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          document.querySelectorAll(".tab").forEach(function(b){ b.classList.remove("act
+       
