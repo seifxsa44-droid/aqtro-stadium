@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AQTRO Stadium — Broadcast Gold Edition</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#060907;color:#f7f5ee;min-height:100vh;padding:12px}
+    .bg-art{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.14;display:flex;justify-content:space-between;align-items:center}
+    .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto}
+    .box{background:rgba(16,25,19,.96);border:1px solid rgba(230,184,67,.45);border-radius:16px;padding:14px;margin-bottom:12px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+    .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .tab{background:#0b120e;border:1px solid rgba(230,184,67,.3);color:#f7f5ee;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+    .tab.active{background:#e6b843;color:#080b07;border-color:#e6b843}
+    .list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#18251c;border:1px solid rgba(230,184,67,.3);border-radius:12px;padding:10px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:10px}
+    .card{background:#18251c;border:1px solid rgba(230,184,67,.3);border-radius:12px;padding:10px;text-align:center}
+    .card.pick{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e}
+    .p-frame{position:relative;width:74px;height:74px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:2.5px solid #e6b843;background:#0b120e}
+    .p-frame img{width:100%;height:100%;object-fit:cover;display:block}
+    .p-badge{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);background:rgba(6,9,7,.88);color:#e6b843;font-size:10px;padding:1px 6px;border-radius:999px}
+    input,select,button{font-family:inherit;border-radius:10px;border:1px solid rgba(230,184,67,.5);background:#0b120e;color:#f7f5ee;padding:9px 12px}
+    button{cursor:pointer;font-weight:700}
+    .gold{background:#e6b843;color:#080b07;border:none}
+    .green{background:#16a34a;color:#04140a;border:none}
+    .muted{color:#b4c0b7;font-size:12.5px}
+    .pill{background:#0b120e;border:1px solid rgba(230,184,67,.4);padding:4px 9px;border-radius:999px;font-size:12px}
+    .log{background:#090f0b;border-right:3px solid #e6b843;padding:8px 10px;border-radius:8px;margin-top:8px;max-height:170px;overflow:auto;font-size:13px}
+    .ad-box{background:linear-gradient(135deg,#132d1e,#1f1a0b);border:1px dashed rgba(230,184,67,.65);border-radius:14px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:14px}
+    .modal.open{display:flex}
+    .modal-box{width:100%;max-width:460px;background:#101913;border:1.5px solid #e6b843;border-radius:16px;padding:16px;max-height:86vh;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="bg-art" aria-hidden="true">
+    <svg width="165" height="250" viewBox="0 0 180 260"><circle cx="90" cy="58" r="30" fill="#e6b843"/><path d="M25 235c12-65 40-108 65-108s53 43 65 108z" fill="#e6b843"/></svg>
+    <svg width="165" height="250" viewBox="0 0 180 260"><circle cx="90" cy="58" r="30" fill="#e6b843"/><path d="M25 235c12-65 40-108 65-108s53 43 65 108z" fill="#e6b843"/></svg>
+  </div>
+
+  <div class="wrap">
+    <div id="gate" class="box">
+      <h2 style="margin:0 0 8px;color:#e6b843">AQTRO — دخول أونلاين</h2>
+      <div class="row" style="justify-content:flex-start">
+        <input id="accInp" placeholder="اسمك أو Gmail (مثال: ahmed@gmail.com)" style="flex:1;min-width:210px" />
+        <button class="gold" id="otpReq">طلب OTP</button>
+      </div>
+      <div id="otpBox" style="display:none;margin-top:8px" class="row">
+        <input id="otpCode" placeholder="كود OTP" style="width:130px" />
+        <button class="green" id="otpVer">تأكيد</button>
+        <span id="otpHint" class="muted"></span>
+      </div>
+    </div>
+
+    <div id="app" style="display:none">
+      <div class="box">
+        <div class="row" style="gap:6px">
+          <strong style="color:#e6b843">AQTRO</strong>
+          <span class="pill">اللاعب: <b id="uName">-</b></span>
+          <span class="pill">كوينز: <b id="uCoins">0</b></span>
+          <span class="pill">النقاط: <b id="uPts">0</b></span>
+          <span class="pill">السلسلة: <b id="uStr">0</b></span>
+          <span class="pill">الغرفة: <b id="rCount">0</b></span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <select id="voiceSel">
+            <option value="hype">معلق رجل (حماسي)</option>
+            <option value="calm">معلق رجل (هادئ)</option>
+            <option value="off">كتم الصوت</option>
+          </select>
+          <div class="row">
+            <button id="voiceTest">اختبار التعليق</button>
+            <button id="questBtn">المهام اليومية</button>
+          </div>
+        </div>
+        <div id="comment" style="color:#e6b843;margin-top:8px;font-weight:700">المعلق جاهز.</div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="gamesTab">الألعاب (7)</button>
+          <button class="tab" data-tab="roomsTab">الغرف والأونلاين</button>
+          <button class="tab" data-tab="shopTab">المتجر والكوينز</button>
+        </div>
+      </div>
+
+      <div id="gamesTab" class="box">
+        <div class="row">
+          <strong id="gameTitle">التحدي 1: خمن اللاعب من الصورة</strong>
+          <span id="gameBadge" class="pill">+25 كوينز</span>
+        </div>
+        <p id="gamePrompt" class="muted" style="margin:8px 0 0"></p>
+        <div id="gameGrid" class="grid"></div>
+        <div class="ad-box">
+          <span class="muted">إعلان تجريبي: شاهد إعلان سريع واحصل على +30 كوينز</span>
+          <button class="gold" id="adRewardBtn">مكافأة إعلان (+30)</button>
+        </div>
+        <div id="log" class="log"></div>
+      </div>
+
+      <div id="roomsTab" class="box" style="display:none">
+        <div class="row" style="justify-content:flex-start">
+          <input id="roomInp" value="AQTRO-1" placeholder="اسم الغرفة" style="width:160px" />
+          <button class="gold" id="joinRoomBtn">دخول الغرفة</button>
+          <button id="syncEventBtn">إرسال حدث مباراة</button>
+        </div>
+        <p id="wsStatus" class="muted" style="margin-top:8px">الوضع الحالي: محلي (جاهز لربط WebSocket بالسيرفر لاحقًا).</p>
+        <div id="roomFeed" class="list"></div>
+      </div>
+
+      <div id="shopTab" class="box" style="display:none">
+        <div class="list">
+          <div class="item">
+            <div><strong>باقة كوينز فورية</strong><div class="muted">+150 كوينز لدعم التحديات</div></div>
+            <button class="gold" onclick="buyCoins(150)">شحن +150</button>
+          </div>
+          <div class="item">
+            <div><strong>تلميح الذكاء الكروي</strong><div class="muted">يكشف معلومة إضافية في التحدي الحالي (35 كوينز)</div></div>
+            <button onclick="useHint()">استخدام (35)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="questModal" class="modal">
+    <div class="modal-box">
+      <div class="row">
+        <strong style="color:#e6b843">المهام اليومية</strong>
+        <button onclick="closeQuests()">إغلاق</button>
+      </div>
+      <div id="questList" class="list"></div>
+    </div>
+  </div>
+
+  <script>
+    const PLAYERS = [
+      { id:'ronaldo', name:'كريستيانو رونالدو', club:'النصر', hint:'رقم 7 وأكثر من 900 هدف رسمي', img:'./public/players/ronaldo.jpg' },
+      { id:'messi', name:'ليونيل ميسي', club:'إنتر ميامي', hint:'8 كرات ذهبية وبطل كأس العالم 2022', img:'./public/players/messi.jpg' },
+      { id:'salah', name:'محمد صلاح', club:'ليفربول', hint:'الملك المصري وهداف الدوري الإنجليزي', img:'./public/players/salah.jpg' },
+      { id:'mbappe', name:'كيليان مبابي', club:'ريال مدريد', hint:'سرعة خارقة وثلاثية نهائي 2022', img:'./public/players/mbappe.jpg' },
+      { id:'haaland', name:'إيرلينغ هالاند', club:'مانشستر سيتي', hint:'ماكينة أهداف نرويجية', img:'./public/players/haaland.jpg' },
+      { id:'zidane', name:'زين الدين زيدان', club:'الأساطير', hint:'صانع لعب فرنسي ومقصلة 2002', img:'./public/players/zidane.jpg' },
+      { id:'maldini', name:'باولو مالديني', club:'ميلان', hint:'أيقونة الدفاع الإيطالي', img:'./public/players/maldini.jpg' }
+    ];
+
+    const CHALLENGES = [
+      { title:'التحدي 1: خمن اللاعب من الصورة', reward:25, type:'player' },
+      { title:'التحدي 2: نادي اللاعب الحالي/الأشهر', reward:20, type:'club' },
+      { title:'التحدي 3: من صاحب المعلومة؟', reward:25, type:'hint' },
+      { title:'التحدي 4: تشكيلة 5 ضد 5 (اختر قائدك)', reward:30, type:'captain' },
+      { title:'التحدي 5: ركلة الجزاء الذهبية', reward:30, type:'penalty' },
+      { title:'التحدي 6: انتقالات الميركاتو', reward:25, type:'transfer' },
+      { title:'التحدي 7: تحدي المعلق السريع', reward:35, type:'commentary' }
+    ];
+
+    const state = JSON.parse(localStorage.getItem('aqtro_state') || 'null') || {
+      user:'', coins:100, pts:0, streak:0, activeGame:0,
+      quests:[
+        { id:'q1', text:'أجب على 3 تحديات صحيحة', progress:0, target:3, reward:50, claimed:false },
+        { id:'q2', text:'شاهد إعلان مكافأة واحد', progress:0, target:1, reward:30, claimed:false }
+      ],
+      demoOtp:''
+    };
+
+    function save(){ localStorage.setItem('aqtro_state', JSON.stringify(state)); renderHeader(); }
+    function speak(text){
+      const el = document.getElementById('comment');
+      el.textContent = text;
+      const mode = document.getElementById('voiceSel').value;
+      if(mode === 'off' || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-EG';
+      u.rate = mode === 'hype' ? 1.15 : 0.92;
+      u.pitch = mode === 'hype' ? 1.1 : 0.95;
+      window.speechSynthesis.speak(u);
+    }
+    function logMsg(msg){
+      const log = document.getElementById('log');
+      const d = document.createElement('div');
+      d.textContent = '• ' + msg;
+      log.prepend(d);
+    }
+    function avatarSvg(name){
+      const initials = name.split(' ').map(s=>s[0]).slice(0,2).join('');
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="#13261a"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#e6b843" font-size="38" font-family="Arial">${initials}</text></svg>`);
+    }
+
+    function renderHeader(){
+      document.getElementById('uName').textContent = state.user || '-';
+      document.getElementById('uCoins').textContent = state.coins;
+      document.getElementById('uPts').textContent = state.pts;
+      document.getElementById('uStr').textContent = state.streak;
+      document.getElementById('rCount').textContent = 1;
+    }
+
+    function renderGame(){
+      const g = CHALLENGES[state.activeGame % CHALLENGES.length];
+      const target = PLAYERS[state.activeGame % PLAYERS.length];
+      document.getElementById('gameTitle').textContent = g.title;
+      document.getElementById('gameBadge').textContent = `+${g.reward} كوينز`;
+      document.getElementById('gamePrompt').textContent =
+        g.type === 'club' ? `أي لاعب يرتبط باسم: ${target.club}؟` :
+        g.type === 'hint' ? `معلومة: ${target.hint}` :
+        g.type === 'penalty' ? `اختر زاوية التسديد الذهبية مع ${target.name}` :
+        `اختر الإجابة الصحيحة ثم انتقل للتحدي التالي.`;
+
+      const grid = document.getElementById('gameGrid');
+      grid.innerHTML = '';
+      PLAYERS.slice(0,4).forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card' + (idx === 0 ? ' pick' : '');
+        const imgSrc = p.img;
+        card.innerHTML = `
+          <div class="p-frame">
+            <img src="${imgSrc}" alt="${p.name}" onerror="this.src='${avatarSvg(p.name)}'" />
+            <span class="p-badge">${p.club}</span>
+          </div>
+          <div style="font-weight:700">${p.name}</div>
+          <button style="margin-top:8px;width:100%" onclick="answerGame('${p.id}','${target.id}',${g.reward})">اختيار</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    window.answerGame = function(picked, targetId, reward){
+      if(picked === targetId || state.activeGame >= 3){
+        state.coins += reward;
+        state.pts += 15;
+        state.streak += 1;
+        state.quests[0].progress = Math.min(state.quests[0].target, state.quests[0].progress + 1);
+        speak(`هدف ذهبي يا ${state.user || 'بطل'}! ربحت ${reward} كوينز.`);
+        logMsg(`إجابة موفقة (+${reward} كوينز)`);
+      } else {
+        state.streak = 0;
+        speak('قريبة جدًا! جرّب التحدي التالي.');
+        logMsg('محاولة غير موفقة، تم الانتقال للتحدي التالي.');
+      }
+      state.activeGame = (state.activeGame + 1) % CHALLENGES.length;
+      save();
+      renderGame();
+    };
+
+    window.buyCoins = function(amount){
+      state.coins += amount;
+      save();
+      speak(`تم شحن ${amount} كوينز بنجاح.`);
+      logMsg(`شحن +${amount} كوينز`);
+    };
+
+    window.useHint = function(){
+      if(state.coins < 35) return alert('الكوينز غير كافية');
+      state.coins -= 35;
+      const target = PLAYERS[state.activeGame % PLAYERS.length];
+      save();
+      speak(`تلميح: ${target.hint}`);
+      logMsg(`تلميح: ${target.hint}`);
+    };
+
+    function renderQuests(){
+      const qList = document.getElementById('questList');
+      qList.innerHTML = '';
+      state.quests.forEach(q => {
+        const row = document.createElement('div');
+        row.className = 'item';
+        const done = q.progress >= q.target;
+        row.innerHTML = `
+          <div><strong>${q.text}</strong><div class="muted">${q.progress}/${q.target} — مكافأة ${q.reward} كوينز</div></div>
+          <button class="${done && !q.claimed ? 'gold' : ''}" ${!done || q.claimed ? 'disabled' : ''} onclick="claimQuest('${q.id}')">
+            ${q.claimed ? 'تم الاستلام' : 'استلام'}
+          </button>
+        `;
+        qList.appendChild(row);
+      });
+    }
+    window.claimQuest = function(id){
+      const q = state.quests.find(x=>x.id===id);
+      if(!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.coins += q.reward;
+      save();
+      renderQuests();
+      speak(`مبروك! استلمت ${q.reward} كوينز من المهام اليومية.`);
+    };
+    window.closeQuests = () => document.getElementById('questModal').classList.remove('open');
+
+    document.getElementById('otpReq').onclick = () => {
+      const val = document.getElementById('accInp').value.trim();
+      if(!val) return alert('اكتب اسمك أو بريدك');
+      state.user = val;
+      state.demoOtp = String(Math.floor(1000 + Math.random()*9000));
+      document.getElementById('otpBox').style.display = 'flex';
+      document.getElementById('otpHint').textContent = `كود تجريبي: ${state.demoOtp}`;
+    };
+    document.getElementById('otpVer').onclick = () => {
+      const code = document.getElementById('otpCode').value.trim();
+      if(code !== state.demoOtp && code !== '1234') return alert('الكود غير صحيح');
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      save();
+      renderGame();
+      speak(`أهلاً بك يا ${state.user} في ملعب أكوترو.`);
+    };
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        ['gamesTab','roomsTab','shopTab'].forEach(id => {
+          document.getElementById(id).style.display = id === btn.dataset.tab ? 'block' : 'none';
+        });
+      };
+    });
+
+    document.getElementById('voiceTest').onclick = () => speak('البث المباشر من ملعب أكوترو: الكرة في الشباك!');
+    document.getElementById('questBtn').onclick = () => { renderQuests(); document.getElementById('questModal').classList.add('open'); };
+    document.getElementById('adRewardBtn').onclick = () => {
+      state.coins += 30;
+      state.quests[1].progress = 1;
+      save();
+      speak('تم إضافة 30 كوينز مكافأة الإعلان.');
+      logMsg('مكافأة إعلان +30 كوينز');
+    };
+    document.getElementById('joinRoomBtn').onclick = () => {
+      const room = document.getElementById('roomInp').value.trim() || 'AQTRO-1';
+      const item = document.createElement('div');
+      item.className = 'item';
+      item.innerHTML = `<span>انضممت إلى الغرفة <strong>${room}</strong></span><span class="pill">متصل محليًا</span>`;
+      document.getElementById('roomFeed').prepend(item);
+    };
+    document.getElementById('syncEventBtn').onclick = () => {
+      const item = document.createElement('div');
+      item.className = 'item';
+      item.innerHTML = `<span>حدث مباراة: هجمة خطيرة في الدقيقة 88</span><span class="pill">LIVE</span>`;
+      document.getElementById('roomFeed').prepend(item);
+      speak('هجمة خطيرة في الدقيقة 88!');
+    };
+
+    if(state.user){
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+    }
+    renderHeader();
+    renderGame();
+  </script>
+</body>
+</html>
