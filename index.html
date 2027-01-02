@@ -7,8 +7,7 @@
   <style>
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#060907;color:#f7f5ee;min-height:100vh;padding:12px}
-    .bg-art{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.14;display:flex;justify-content:space-between;align-items:center}
-    .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto}
+    .wrap{max-width:1020px;margin:0 auto}
     .box{background:rgba(16,25,19,.96);border:1px solid rgba(230,184,67,.45);border-radius:16px;padding:14px;margin-bottom:12px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
     .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -32,6 +31,7 @@
     .vf{background:#c8102e;color:#fff;border:none}
     .muted{color:#b4c0b7;font-size:12.5px}
     .pill{background:#0b120e;border:1px solid rgba(230,184,67,.4);padding:4px 9px;border-radius:999px;font-size:12px}
+    .otp-code-box{background:#09110c;border:1px solid #e6b843;color:#e6b843;padding:6px 10px;border-radius:8px;font-weight:800;letter-spacing:2px}
     .log{background:#090f0b;border-right:3px solid #e6b843;padding:8px 10px;border-radius:8px;margin-top:8px;max-height:170px;overflow:auto;font-size:13px}
     .ad-box{background:linear-gradient(135deg,#132d1e,#1f1a0b);border:1px dashed rgba(230,184,67,.65);border-radius:14px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     .modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:14px}
@@ -41,23 +41,20 @@
   </style>
 </head>
 <body>
-  <div class="bg-art" aria-hidden="true">
-    <svg width="165" height="250" viewBox="0 0 180 260"><circle cx="90" cy="58" r="30" fill="#e6b843"/><path d="M25 235c12-65 40-108 65-108s53 43 65 108z" fill="#e6b843"/></svg>
-    <svg width="165" height="250" viewBox="0 0 180 260"><circle cx="90" cy="58" r="30" fill="#e6b843"/><path d="M25 235c12-65 40-108 65-108s53 43 65 108z" fill="#e6b843"/></svg>
-  </div>
-
   <div class="wrap">
     <div id="gate" class="box">
-      <h2 style="margin:0 0 8px;color:#e6b843">AQTRO — دخول أونلاين</h2>
+      <h2 style="margin:0 0 8px;color:#e6b843">AQTRO — دخول أونلاين (OTP)</h2>
       <div class="row" style="justify-content:flex-start">
         <input id="accInp" placeholder="اسمك أو Gmail (مثال: ahmed@gmail.com)" style="flex:1;min-width:210px" />
-        <button class="gold" id="otpReq">طلب OTP</button>
+        <button class="gold" id="otpReq" type="button">طلب OTP</button>
       </div>
-      <div id="otpBox" style="display:none;margin-top:8px" class="row">
-        <input id="otpCode" placeholder="كود OTP" style="width:130px" />
-        <button class="green" id="otpVer">تأكيد</button>
-        <span id="otpHint" class="muted"></span>
+      <div id="otpBox" style="display:none;margin-top:10px" class="row">
+        <input id="otpCode" placeholder="كود OTP" style="width:130px" inputmode="numeric" />
+        <button class="green" id="otpVer" type="button">تأكيد</button>
+        <span class="otp-code-box" id="otpHint">----</span>
+        <button id="otpFill" type="button">إدخال الكود</button>
       </div>
+      <div id="gateErr" class="muted" style="color:#ff7b8e;margin-top:8px"></div>
     </div>
 
     <div id="app" style="display:none">
@@ -68,7 +65,7 @@
           <span class="pill">كوينز: <b id="uCoins">0</b></span>
           <span class="pill">النقاط: <b id="uPts">0</b></span>
           <span class="pill">السلسلة: <b id="uStr">0</b></span>
-          <span class="pill">الغرفة: <b id="rCount">1</b></span>
+          <span class="pill">فودافون كاش: <b id="vfTop">01068891449</b></span>
         </div>
         <div class="row" style="margin-top:8px">
           <select id="voiceSel">
@@ -78,16 +75,17 @@
             <option value="off">كتم الصوت</option>
           </select>
           <div class="row">
-            <button id="voiceTest">اختبار الصوت الإذاعي</button>
-            <button id="questBtn">المهام اليومية</button>
+            <button id="voiceTest" type="button">اختبار الصوت الإذاعي</button>
+            <button id="questBtn" type="button">المهام اليومية</button>
+            <button id="logoutBtn" type="button">خروج</button>
           </div>
         </div>
         <div id="comment" style="color:#e6b843;margin-top:8px;font-weight:700">المعلق الإذاعي جاهز.</div>
 
         <div class="tabs">
-          <button class="tab active" data-tab="gamesTab">الألعاب (7)</button>
-          <button class="tab" data-tab="roomsTab">الغرف والأونلاين</button>
-          <button class="tab" data-tab="shopTab">المتجر وفودافون كاش</button>
+          <button class="tab active" data-tab="gamesTab" type="button">الألعاب (7)</button>
+          <button class="tab" data-tab="roomsTab" type="button">الغرف والأونلاين</button>
+          <button class="tab" data-tab="shopTab" type="button">المتجر وفودافون كاش</button>
         </div>
       </div>
 
@@ -101,7 +99,7 @@
         <div id="gameGrid" class="grid"></div>
         <div class="ad-box">
           <span class="muted">إعلان تجريبي: شاهد إعلان سريع واحصل على +30 كوينز</span>
-          <button class="gold" id="adRewardBtn">مكافأة إعلان (+30)</button>
+          <button class="gold" id="adRewardBtn" type="button">مكافأة إعلان (+30)</button>
         </div>
         <div id="log" class="log"></div>
       </div>
@@ -109,10 +107,9 @@
       <div id="roomsTab" class="box" style="display:none">
         <div class="row" style="justify-content:flex-start">
           <input id="roomInp" value="AQTRO-1" placeholder="اسم الغرفة" style="width:160px" />
-          <button class="gold" id="joinRoomBtn">دخول الغرفة</button>
-          <button id="syncEventBtn">إرسال حدث مباراة</button>
+          <button class="gold" id="joinRoomBtn" type="button">دخول الغرفة</button>
+          <button id="syncEventBtn" type="button">إرسال حدث مباراة</button>
         </div>
-        <p id="wsStatus" class="muted" style="margin-top:8px">الوضع الحالي: محلي (جاهز لربط WebSocket بالسيرفر لاحقًا).</p>
         <div id="roomFeed" class="list"></div>
       </div>
 
@@ -121,16 +118,16 @@
           <div class="item">
             <div>
               <strong>باقة 150 كوينز — 10 جنيه</strong>
-              <div class="muted">الدفع عبر فودافون كاش (تأكيد يدوي للعملية)</div>
+              <div class="muted">تحويل فودافون كاش إلى: <strong>01068891449</strong></div>
             </div>
-            <button class="vf" onclick="openVodafoneModal()">شحن 150 كوينز (10 ج.م)</button>
+            <button class="vf" type="button" onclick="openVodafoneModal()">شحن 150 كوينز (10 ج.م)</button>
           </div>
           <div class="item">
             <div>
               <strong>تلميح الذكاء الكروي</strong>
               <div class="muted">يكشف معلومة إضافية في التحدي الحالي (35 كوينز)</div>
             </div>
-            <button onclick="useHint()">استخدام (35)</button>
+            <button type="button" onclick="useHint()">استخدام (35)</button>
           </div>
         </div>
       </div>
@@ -141,7 +138,7 @@
     <div class="modal-box">
       <div class="row">
         <strong style="color:#e6b843">المهام اليومية</strong>
-        <button onclick="closeModal('questModal')">إغلاق</button>
+        <button type="button" onclick="closeModal('questModal')">إغلاق</button>
       </div>
       <div id="questList" class="list"></div>
     </div>
@@ -151,127 +148,136 @@
     <div class="modal-box">
       <div class="row">
         <strong style="color:#ff5c77">شحن فودافون كاش — 150 كوينز (10 ج.م)</strong>
-        <button onclick="closeModal('vfModal')">إغلاق</button>
+        <button type="button" onclick="closeModal('vfModal')">إغلاق</button>
       </div>
       <div class="vf-box">
         <div class="row">
           <span>محفظة الاستقبال: <strong id="vfWallet">01068891449</strong></span>
-          <button onclick="copyWallet()">نسخ الرقم</button>
+          <button type="button" onclick="copyWallet()">نسخ الرقم</button>
         </div>
-        <div class="muted" style="margin-top:6px">حوّل <strong>10 جنيه</strong> على المحفظة ثم أدخل رقمك ومرجع التحويل للتأكيد الفوري في النسخة التجريبية.</div>
+        <div class="muted" style="margin-top:6px">حوّل 10 جنيه على 01068891449 ثم أدخل بياناتك للتأكيد.</div>
       </div>
       <div class="list">
         <input id="vfSender" placeholder="رقم محفظتك المرسل منها (010...)" />
         <input id="vfRef" placeholder="رقم العملية / مرجع التحويل" />
-        <button class="vf" onclick="confirmVodafone()">تأكيد التحويل وإضافة +150 كوينز</button>
+        <button class="vf" type="button" onclick="confirmVodafone()">تأكيد التحويل وإضافة +150 كوينز</button>
       </div>
     </div>
   </div>
 
   <script>
-    const VF_WALLET = '01068891449';
+    const VF_WALLET = "01068891449";
 
     function portrait(name, club, shirtColor, num){
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
-        <defs><radialGradient id="g" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#294230"/><stop offset="100%" stop-color="#09100c"/></radialGradient></defs>
-        <rect width="180" height="180" fill="url(#g)"/>
-        <circle cx="90" cy="64" r="28" fill="#e2b48b"/>
-        <path d="M62 56c4-22 48-26 56 0-7-8-46-8-56 0z" fill="#171717"/>
-        <path d="M36 172c8-40 28-64 54-64s46 24 54 64z" fill="${shirtColor}"/>
-        <text x="90" y="148" text-anchor="middle" fill="#e6b843" font-size="24" font-weight="800" font-family="Arial">${num}</text>
-        <text x="90" y="24" text-anchor="middle" fill="#f7f5ee" font-size="12" font-weight="700" font-family="Arial">${club}</text>
-      </svg>`;
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">' +
+        '<rect width="180" height="180" fill="#0d1812"/>' +
+        '<circle cx="90" cy="64" r="28" fill="#e2b48b"/>' +
+        '<path d="M36 172c8-40 28-64 54-64s46 24 54 64z" fill="' + shirtColor + '"/>' +
+        '<text x="90" y="148" text-anchor="middle" fill="#e6b843" font-size="24" font-weight="800" font-family="Arial">' + num + '</text>' +
+        '<text x="90" y="24" text-anchor="middle" fill="#f7f5ee" font-size="12" font-weight="700" font-family="Arial">' + club + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
     const PLAYERS = [
-      { id:'ronaldo', name:'كريستيانو رونالدو', club:'النصر', shirt:'#e6b843', num:'7', hint:'رقم 7 وأكثر من 900 هدف رسمي', transfer:'سبورتنج ← مانشستر ← مدريد ← النصر', quote:'انطلاقة صاروخية في العمق!' },
-      { id:'messi', name:'ليونيل ميسي', club:'إنتر ميامي', shirt:'#f472b6', num:'10', hint:'8 كرات ذهبية وبطل كأس العالم 2022', transfer:'برشلونة ← باريس ← إنتر ميامي', quote:'لمسة سحرية بين قدمين!' },
-      { id:'salah', name:'محمد صلاح', club:'ليفربول', shirt:'#dc2626', num:'11', hint:'الملك المصري وهداف الدوري الإنجليزي', transfer:'المقاولون ← بازل ← روما ← ليفربول', quote:'اليسرى الذهبية تهز الشباك!' },
-      { id:'mbappe', name:'كيليان مبابي', club:'ريال مدريد', shirt:'#f8fafc', num:'9', hint:'سرعة خارقة وثلاثية نهائي 2022', transfer:'موناكو ← باريس ← ريال مدريد', quote:'انفجار بدني لا يُلحق!' },
-      { id:'haaland', name:'إيرلينغ هالاند', club:'مانشستر سيتي', shirt:'#38bdf8', num:'9', hint:'ماكينة أهداف نرويجية', transfer:'مولده ← سالزبورغ ← دورتموند ← السيتي', quote:'قوة داخل منطقة الجزاء!' },
-      { id:'zidane', name:'زين الدين زيدان', club:'الأساطير', shirt:'#eab308', num:'5', hint:'صانع لعب فرنسي وأيقونة النهائيات', transfer:'كان ← بوردو ← يوفنتوس ← مدريد', quote:'أناقة الكرة في زمنها الذهبي!' },
-      { id:'maldini', name:'باولو مالديني', club:'ميلان', shirt:'#991b1b', num:'3', hint:'أيقونة الدفاع الإيطالي', transfer:'وفاء أبدي لميلان طوال المسيرة', quote:'قراءة مثالية لكل هجمة!' }
-    ].map(p => ({ ...p, img: portrait(p.name, p.club, p.shirt, p.num) }));
+      { id:"ronaldo", name:"كريستيانو رونالدو", club:"النصر", shirt:"#e6b843", num:"7", hint:"رقم 7 وأكثر من 900 هدف رسمي", transfer:"سبورتنج ← مانشستر ← مدريد ← النصر", quote:"انطلاقة صاروخية في العمق!" },
+      { id:"messi", name:"ليونيل ميسي", club:"إنتر ميامي", shirt:"#f472b6", num:"10", hint:"8 كرات ذهبية وبطل كأس العالم 2022", transfer:"برشلونة ← باريس ← إنتر ميامي", quote:"لمسة سحرية بين قدمين!" },
+      { id:"salah", name:"محمد صلاح", club:"ليفربول", shirt:"#dc2626", num:"11", hint:"الملك المصري وهداف الدوري الإنجليزي", transfer:"المقاولون ← بازل ← روما ← ليفربول", quote:"اليسرى الذهبية تهز الشباك!" },
+      { id:"mbappe", name:"كيليان مبابي", club:"ريال مدريد", shirt:"#f8fafc", num:"9", hint:"سرعة خارقة وثلاثية نهائي 2022", transfer:"موناكو ← باريس ← ريال مدريد", quote:"انفجار بدني لا يُلحق!" },
+      { id:"haaland", name:"إيرلينغ هالاند", club:"مانشستر سيتي", shirt:"#38bdf8", num:"9", hint:"ماكينة أهداف نرويجية", transfer:"مولده ← سالزبورغ ← دورتموند ← السيتي", quote:"قوة داخل منطقة الجزاء!" },
+      { id:"zidane", name:"زين الدين زيدان", club:"الأساطير", shirt:"#eab308", num:"5", hint:"صانع لعب فرنسي وأيقونة النهائيات", transfer:"كان ← بوردو ← يوفنتوس ← مدريد", quote:"أناقة الكرة في زمنها الذهبي!" },
+      { id:"maldini", name:"باولو مالديني", club:"ميلان", shirt:"#991b1b", num:"3", hint:"أيقونة الدفاع الإيطالي", transfer:"وفاء أبدي لميلان طوال المسيرة", quote:"قراءة مثالية لكل هجمة!" }
+    ].map(p => Object.assign({}, p, { img: portrait(p.name, p.club, p.shirt, p.num) }));
 
     const CHALLENGES = [
-      { short:'1. اللاعب', title:'التحدي 1: خمن اللاعب من الصورة', reward:25, type:'player' },
-      { short:'2. النادي', title:'التحدي 2: نادي اللاعب', reward:20, type:'club' },
-      { short:'3. المعلومة', title:'التحدي 3: صاحب المعلومة', reward:25, type:'hint' },
-      { short:'4. الكابتن', title:'التحدي 4: تشكيلة 5 ضد 5 (اختر قائدك)', reward:30, type:'captain' },
-      { short:'5. ركلة جزاء', title:'التحدي 5: ركلة الجزاء الذهبية', reward:30, type:'penalty' },
-      { short:'6. الميركاتو', title:'التحدي 6: مسار الانتقالات', reward:25, type:'transfer' },
-      { short:'7. المعلق', title:'التحدي 7: تحدي المعلق السريع', reward:35, type:'commentary' }
+      { short:"1. اللاعب", title:"التحدي 1: خمن اللاعب من الصورة", reward:25, type:"player" },
+      { short:"2. النادي", title:"التحدي 2: نادي اللاعب", reward:20, type:"club" },
+      { short:"3. المعلومة", title:"التحدي 3: صاحب المعلومة", reward:25, type:"hint" },
+      { short:"4. الكابتن", title:"التحدي 4: تشكيلة 5 ضد 5 (اختر قائدك)", reward:30, type:"captain" },
+      { short:"5. ركلة جزاء", title:"التحدي 5: ركلة الجزاء الذهبية", reward:30, type:"penalty" },
+      { short:"6. الميركاتو", title:"التحدي 6: مسار الانتقالات", reward:25, type:"transfer" },
+      { short:"7. المعلق", title:"التحدي 7: تحدي المعلق السريع", reward:35, type:"commentary" }
     ];
 
-    const state = JSON.parse(localStorage.getItem('aqtro_state_v3') || 'null') || {
-      user:'', coins:100, pts:0, streak:0, activeGame:0, vfOrders:[],
+    const state = (function(){
+      try { return JSON.parse(localStorage.getItem("aqtro_state_v5")) || null; }
+      catch(e){ return null; }
+    })() || {
+      user:"", coins:100, pts:0, streak:0, activeGame:0, demoOtp:"",
       quests:[
-        { id:'q1', text:'أجب على 3 تحديات صحيحة', progress:0, target:3, reward:50, claimed:false },
-        { id:'q2', text:'شاهد إعلان مكافأة واحد', progress:0, target:1, reward:30, claimed:false }
-      ],
-      demoOtp:''
+        { id:"q1", text:"أجب على 3 تحديات صحيحة", progress:0, target:3, reward:50, claimed:false },
+        { id:"q2", text:"شاهد إعلان مكافأة واحد", progress:0, target:1, reward:30, claimed:false }
+      ]
     };
 
-    function save(){ localStorage.setItem('aqtro_state_v3', JSON.stringify(state)); renderHeader(); }
-
-    function playBroadcastChime(isGoal=false){
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if(!AC) return;
-      const ctx = new AC();
-      const notes = isGoal ? [440, 554.37, 659.25, 880] : [587.33, 440];
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = isGoal ? 'triangle' : 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.001, ctx.currentTime + i*0.12);
-        gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + i*0.12 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i*0.12 + 0.35);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(ctx.currentTime + i*0.12);
-        osc.stop(ctx.currentTime + i*0.12 + 0.36);
-      });
+    function save(){
+      try { localStorage.setItem("aqtro_state_v5", JSON.stringify(state)); } catch(e){}
+      renderHeader();
     }
 
-    function speak(text, isGoal=false){
-      document.getElementById('comment').textContent = text;
-      const mode = document.getElementById('voiceSel').value;
-      if(mode === 'off') return;
-      playBroadcastChime(isGoal);
-      if(!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ar-EG';
-      if(mode === 'classic'){ u.rate = 0.88; u.pitch = 0.82; }
-      else if(mode === 'hype'){ u.rate = 1.15; u.pitch = 1.08; }
-      else { u.rate = 0.94; u.pitch = 0.92; }
-      window.speechSynthesis.speak(u);
+    function playBroadcastChime(isGoal){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      try {
+        const ctx = new AC();
+        const notes = isGoal ? [440, 554.37, 659.25, 880] : [587.33, 440];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isGoal ? "triangle" : "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i*0.12);
+          gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + i*0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i*0.12 + 0.35);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(ctx.currentTime + i*0.12);
+          osc.stop(ctx.currentTime + i*0.12 + 0.36);
+        });
+      } catch(e){}
+    }
+
+    function speak(text, isGoal){
+      document.getElementById("comment").textContent = text;
+      const mode = document.getElementById("voiceSel").value;
+      if(mode === "off") return;
+      playBroadcastChime(!!isGoal);
+      if(!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ar-EG";
+        if(mode === "classic"){ u.rate = 0.88; u.pitch = 0.82; }
+        else if(mode === "hype"){ u.rate = 1.15; u.pitch = 1.08; }
+        else { u.rate = 0.94; u.pitch = 0.92; }
+        window.speechSynthesis.speak(u);
+      } catch(e){}
     }
 
     function logMsg(msg){
-      const log = document.getElementById('log');
-      const d = document.createElement('div');
-      d.textContent = '• ' + msg;
+      const log = document.getElementById("log");
+      const d = document.createElement("div");
+      d.textContent = "• " + msg;
       log.prepend(d);
     }
 
     function renderHeader(){
-      document.getElementById('uName').textContent = state.user || '-';
-      document.getElementById('uCoins').textContent = state.coins;
-      document.getElementById('uPts').textContent = state.pts;
-      document.getElementById('uStr').textContent = state.streak;
-      document.getElementById('vfWallet').textContent = VF_WALLET;
+      document.getElementById("uName").textContent = state.user || "-";
+      document.getElementById("uCoins").textContent = state.coins;
+      document.getElementById("uPts").textContent = state.pts;
+      document.getElementById("uStr").textContent = state.streak;
+      document.getElementById("vfTop").textContent = VF_WALLET;
+      document.getElementById("vfWallet").textContent = VF_WALLET;
     }
 
     function renderGamesBar(){
-      const bar = document.getElementById('gamesBar');
-      bar.innerHTML = '';
+      const bar = document.getElementById("gamesBar");
+      bar.innerHTML = "";
       CHALLENGES.forEach((g, idx) => {
-        const b = document.createElement('button');
-        b.className = 'gbtn' + (idx === state.activeGame ? ' active' : '');
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "gbtn" + (idx === state.activeGame ? " active" : "");
         b.textContent = g.short;
-        b.onclick = () => { state.activeGame = idx; save(); renderGame(); };
+        b.onclick = function(){ state.activeGame = idx; save(); renderGame(); };
         bar.appendChild(b);
       });
     }
@@ -281,34 +287,30 @@
       const idx = state.activeGame % CHALLENGES.length;
       const g = CHALLENGES[idx];
       const target = PLAYERS[idx % PLAYERS.length];
-      document.getElementById('gameTitle').textContent = g.title;
-      document.getElementById('gameBadge').textContent = `+${g.reward} كوينز`;
+      document.getElementById("gameTitle").textContent = g.title;
+      document.getElementById("gameBadge").textContent = "+" + g.reward + " كوينز";
 
       const prompts = {
-        player: 'اختر صورة اللاعب المطلوب ثم انتقل للتحدي التالي.',
-        club: `أي لاعب يرتبط بنادي ${target.club}؟`,
-        hint: `معلومة: ${target.hint}`,
-        captain: 'اختر قائد تشكيلتك الخماسية في ملعب أكوترو.',
-        penalty: `ركلة جزاء حاسمة مع ${target.name} — اختر البطاقة الذهبية.`,
-        transfer: `مسار الانتقالات: ${target.transfer}`,
-        commentary: `جملة المعلق: "${target.quote}" — من صاحب اللقطة؟`
+        player: "اختر صورة اللاعب المطلوب ثم انتقل للتحدي التالي.",
+        club: "أي لاعب يرتبط بنادي " + target.club + "؟",
+        hint: "معلومة: " + target.hint,
+        captain: "اختر قائد تشكيلتك الخماسية في ملعب أكوترو.",
+        penalty: "ركلة جزاء حاسمة مع " + target.name + " — اختر البطاقة الذهبية.",
+        transfer: "مسار الانتقالات: " + target.transfer,
+        commentary: 'جملة المعلق: "' + target.quote + '" — من صاحب اللقطة؟'
       };
-      document.getElementById('gamePrompt').textContent = prompts[g.type];
+      document.getElementById("gamePrompt").textContent = prompts[g.type];
 
-      const pool = [target, ...PLAYERS.filter(p => p.id !== target.id).slice(0,3)];
-      const grid = document.getElementById('gameGrid');
-      grid.innerHTML = '';
+      const pool = [target].concat(PLAYERS.filter(p => p.id !== target.id).slice(0,3));
+      const grid = document.getElementById("gameGrid");
+      grid.innerHTML = "";
       pool.forEach((p, i) => {
-        const card = document.createElement('div');
-        card.className = 'card' + (i === 0 ? ' pick' : '');
-        card.innerHTML = `
-          <div class="p-frame">
-            <img src="${p.img}" alt="${p.name}" />
-            <span class="p-badge">${p.club}</span>
-          </div>
-          <div style="font-weight:700">${p.name}</div>
-          <button style="margin-top:8px;width:100%" onclick="answerGame('${p.id}','${target.id}',${g.reward})">اختيار</button>
-        `;
+        const card = document.createElement("div");
+        card.className = "card" + (i === 0 ? " pick" : "");
+        card.innerHTML =
+          '<div class="p-frame"><img src="' + p.img + '" alt="' + p.name + '" /><span class="p-badge">' + p.club + '</span></div>' +
+          '<div style="font-weight:700">' + p.name + '</div>' +
+          '<button type="button" style="margin-top:8px;width:100%" onclick="answerGame(\'' + p.id + '\',\'' + target.id + '\',' + g.reward + ')">اختيار</button>';
         grid.appendChild(card);
       });
     }
@@ -319,66 +321,60 @@
         state.pts += 15;
         state.streak += 1;
         state.quests[0].progress = Math.min(state.quests[0].target, state.quests[0].progress + 1);
-        speak(`هدف في المرمى يا ${state.user || 'بطل'}! ربحت ${reward} كوينز.`, true);
-        logMsg(`إجابة صحيحة (+${reward} كوينز)`);
+        speak("هدف في المرمى يا " + (state.user || "بطل") + "! ربحت " + reward + " كوينز.", true);
+        logMsg("إجابة صحيحة (+" + reward + " كوينز)");
       } else {
         state.streak = 0;
-        speak('لم تسكن الشباك هذه المرة، ننتقل للتحدي التالي.');
-        logMsg('إجابة غير صحيحة، تم الانتقال للتحدي التالي.');
+        speak("لم تسكن الشباك هذه المرة، ننتقل للتحدي التالي.");
+        logMsg("إجابة غير صحيحة، تم الانتقال للتحدي التالي.");
       }
       state.activeGame = (state.activeGame + 1) % CHALLENGES.length;
       save();
       renderGame();
     };
 
-    window.openVodafoneModal = () => {
-      document.getElementById('vfWallet').textContent = VF_WALLET;
-      document.getElementById('vfModal').classList.add('open');
+    window.openVodafoneModal = function(){ renderHeader(); document.getElementById("vfModal").classList.add("open"); };
+    window.closeModal = function(id){ document.getElementById(id).classList.remove("open"); };
+    window.copyWallet = function(){
+      if(navigator.clipboard) navigator.clipboard.writeText(VF_WALLET).catch(function(){});
+      speak("تم نسخ رقم محفظة فودافون كاش " + VF_WALLET + ".");
     };
-    window.closeModal = id => document.getElementById(id).classList.remove('open');
-    window.copyWallet = () => {
-      navigator.clipboard?.writeText(VF_WALLET);
-      speak(`تم نسخ رقم محفظة فودافون كاش ${VF_WALLET}.`);
-    };
-    window.confirmVodafone = () => {
-      const sender = document.getElementById('vfSender').value.trim();
-      const ref = document.getElementById('vfRef').value.trim();
-      if(sender.length < 10 || !ref) return alert('اكتب رقم المحفظة ومرجع التحويل');
+    window.confirmVodafone = function(){
+      const sender = document.getElementById("vfSender").value.trim();
+      const ref = document.getElementById("vfRef").value.trim();
+      if(sender.length < 10 || !ref) return alert("اكتب رقم المحفظة ومرجع التحويل");
       state.coins += 150;
-      state.vfOrders.push({ wallet:VF_WALLET, sender, ref, amount:10, coins:150, at:Date.now() });
       save();
-      closeModal('vfModal');
-      speak('تم تأكيد شحن فودافون كاش وإضافة 150 كوينز مقابل 10 جنيه.', true);
-      logMsg(`فودافون كاش إلى ${VF_WALLET} (10 ج.م): +150 كوينز — مرجع ${ref}`);
+      closeModal("vfModal");
+      speak("تم تأكيد شحن فودافون كاش وإضافة 150 كوينز مقابل 10 جنيه.", true);
+      logMsg("فودافون كاش إلى " + VF_WALLET + " (10 ج.م): +150 كوينز — مرجع " + ref);
     };
 
     window.useHint = function(){
-      if(state.coins < 35) return alert('الكوينز غير كافية');
+      if(state.coins < 35) return alert("الكوينز غير كافية");
       state.coins -= 35;
       const target = PLAYERS[state.activeGame % PLAYERS.length];
       save();
-      speak(`تلميح: ${target.hint}`);
-      logMsg(`تلميح: ${target.hint}`);
+      speak("تلميح: " + target.hint);
+      logMsg("تلميح: " + target.hint);
     };
 
     function renderQuests(){
-      const qList = document.getElementById('questList');
-      qList.innerHTML = '';
+      const qList = document.getElementById("questList");
+      qList.innerHTML = "";
       state.quests.forEach(q => {
-        const row = document.createElement('div');
-        row.className = 'item';
+        const row = document.createElement("div");
+        row.className = "item";
         const done = q.progress >= q.target;
-        row.innerHTML = `
-          <div><strong>${q.text}</strong><div class="muted">${q.progress}/${q.target} — مكافأة ${q.reward} كوينز</div></div>
-          <button class="${done && !q.claimed ? 'gold' : ''}" ${!done || q.claimed ? 'disabled' : ''} onclick="claimQuest('${q.id}')">
-            ${q.claimed ? 'تم الاستلام' : 'استلام'}
-          </button>
-        `;
+        row.innerHTML =
+          "<div><strong>" + q.text + "</strong><div class='muted'>" + q.progress + "/" + q.target + " — مكافأة " + q.reward + " كوينز</div></div>" +
+          "<button type='button' class='" + (done && !q.claimed ? "gold" : "") + "' " + (!done || q.claimed ? "disabled" : "") + " onclick=\"claimQuest('" + q.id + "')\">" +
+          (q.claimed ? "تم الاستلام" : "استلام") + "</button>";
         qList.appendChild(row);
       });
     }
     window.claimQuest = function(id){
-      const q = state.quests.find(x=>x.id===id);
+      const q = state.quests.find(x => x.id === id);
       if(!q || q.claimed || q.progress < q.target) return;
       q.claimed = true;
-      state
+      state.co
